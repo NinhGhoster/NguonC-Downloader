@@ -114,7 +114,7 @@ jobs:
           </plist>
           PLIST
           codesign --force --deep --sign - "NguonC Downloader.app"
-          hdiutil create -volname "NguonC Downloader" -srcfolder "NguonC Downloader.app" -ov -format UDZO "dist-rust/NguonC.Downloader.dmg"
+          hdiutil create -volname "NguonC Downloader" -srcfolder "NguonC Downloader.app" -ov -format UDZO "dist-rust/NguonC Downloader.dmg"
         working-directory: rust
       - uses: actions/upload-artifact@v6
         with:
@@ -137,7 +137,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force dist-rust | Out-Null
           Copy-Item target\release\nguonc.exe dist-rust\nguonc-windows-x86_64.exe
-          Copy-Item target\release\nguonc-app.exe dist-rust\NguonC.Downloader.exe
+          Copy-Item target\release\nguonc-app.exe "dist-rust\NguonC Downloader.exe"
         working-directory: rust
       - uses: actions/upload-artifact@v6
         with:
@@ -164,7 +164,7 @@ jobs:
         run: |
           mkdir -p dist-rust
           cp target/release/nguonc dist-rust/nguonc-linux-x86_64
-          cp target/release/nguonc-app dist-rust/NguonC.Downloader.bin
+          cp target/release/nguonc-app "dist-rust/NguonC Downloader.bin"
         working-directory: rust
       - uses: actions/upload-artifact@v6
         with:
@@ -226,7 +226,7 @@ jobs:
       # run failed.
       - name: Flatten Rust assets into release/
         run: |
-          find release -mindepth 2 -type f \( -name 'nguonc-*' -o -name 'nguonc-app-*' \) -exec mv -t release/ {} +
+          find release -mindepth 2 -type f \( -name 'nguonc-*' -o -name 'nguonc-app-*' -o -name 'NguonC*' \) -exec mv -t release/ {} +
           ls -la release/
       - name: List release assets
         run: ls -la release/
@@ -235,10 +235,10 @@ jobs:
           name: ${{ github.ref_name }}
           body: |
             NguonC Downloader (Rust) — download the app for your system:
-            - macOS: NguonC.Downloader.dmg
-            - Windows: NguonC.Downloader.exe
-            - Linux: NguonC.Downloader.bin
+            - macOS: NguonC Downloader.dmg
+            - Windows: NguonC Downloader.exe
+            - Linux: NguonC Downloader.bin
           files: |
-            release/NguonC.Downloader.dmg
-            release/NguonC.Downloader.exe
-            release/NguonC.Downloader.bin
+            release/NguonC Downloader.dmg
+            release/NguonC Downloader.exe
+            release/NguonC Downloader.bin
