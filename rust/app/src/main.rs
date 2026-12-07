@@ -16,7 +16,7 @@ const GITHUB_API_LATEST: &str =
 const RELEASES_URL: &str = "https://github.com/NinhGhoster/NguonC-Downloader/releases";
 /// Build date of this brand (YYYYMMDDHHMM as yyyymmdd). Compared against the
 /// YYYY.MM.DD tag of the latest GitHub release for the update check.
-const BUILD_DATE: u32 = 20261122;
+const BUILD_DATE: u32 = 20261207;
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 enum ThemeMode {

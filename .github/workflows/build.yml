@@ -73,9 +73,108 @@ jobs:
           name: NguonC-Downloader-Linux
           path: dist/NguonC Downloader.bin
 
+  # Rust port (branch `rust`): the release must ship Rust binaries, not
+  # just the Python ones — release 2026.11.22 shipped Python-only because
+  # these jobs did not exist yet, so the downloaded .dmg was the old GUI.
+  build-rust-macos:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Build Rust binaries
+        run: cargo build --release --workspace
+        working-directory: rust
+      - name: Stage binaries
+        run: |
+          mkdir -p dist-rust
+          cp target/release/nguonc dist-rust/nguonc-macos-arm64
+          cp target/release/nguonc-app dist-rust/nguonc-app-macos-arm64
+          codesign --force --sign - dist-rust/nguonc-macos-arm64 dist-rust/nguonc-app-macos-arm64
+        working-directory: rust
+      - uses: actions/upload-artifact@v6
+        with:
+          name: NguonC-Downloader-Rust-macOS
+          path: rust/dist-rust
+
+  build-rust-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Build Rust binaries
+        run: cargo build --release --workspace
+        working-directory: rust
+      - name: Stage binaries
+        run: |
+          New-Item -ItemType Directory -Force dist-rust | Out-Null
+          Copy-Item target\release\nguonc.exe dist-rust\nguonc-windows-x86_64.exe
+          Copy-Item target\release\nguonc-app.exe dist-rust\nguonc-app-windows-x86_64.exe
+        working-directory: rust
+      - uses: actions/upload-artifact@v6
+        with:
+          name: NguonC-Downloader-Rust-Windows
+          path: rust/dist-rust
+
+  build-rust-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Install system dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libssl-dev
+      - name: Build Rust binaries
+        run: cargo build --release --workspace
+        working-directory: rust
+      - name: Stage binaries
+        run: |
+          mkdir -p dist-rust
+          cp target/release/nguonc dist-rust/nguonc-linux-x86_64
+          cp target/release/nguonc-app dist-rust/nguonc-app-linux-x86_64
+        working-directory: rust
+      - uses: actions/upload-artifact@v6
+        with:
+          name: NguonC-Downloader-Rust-Linux
+          path: rust/dist-rust
+
+  rust-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Install system dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libssl-dev
+      - name: Check formatting, lints and tests
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets
+          cargo test --workspace
+        working-directory: rust
+
   release:
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [build-macos, build-windows, build-linux]
+    needs: [build-macos, build-windows, build-linux, build-rust-macos, build-rust-windows, build-rust-linux, rust-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -92,6 +191,25 @@ jobs:
         with:
           name: NguonC-Downloader-Linux
           path: release
+      - uses: actions/download-artifact@v7
+        with:
+          name: NguonC-Downloader-Rust-macOS
+          path: release
+      - uses: actions/download-artifact@v7
+        with:
+          name: NguonC-Downloader-Rust-Windows
+          path: release
+      - uses: actions/download-artifact@v7
+        with:
+          name: NguonC-Downloader-Rust-Linux
+          path: release
+      # download-artifact may nest an artifact one level deep; the Rust
+      # binary names are unique per platform, so flatten them into release/
+      # where `files: release/*` below can see them.
+      - name: Flatten Rust assets into release/
+        run: |
+          find release -type f \( -name 'nguonc-*' -o -name 'nguonc-app-*' \) -exec mv -t release/ {} +
+          ls -la release/
       - name: List release assets
         run: ls -la release/
       - uses: softprops/action-gh-release@v3

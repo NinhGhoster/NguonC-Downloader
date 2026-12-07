@@ -83,11 +83,16 @@ UI polish (2026-11-22, `app/src/main.rs` only):
   to sit in the URL row between the field and the button, squeezing the
   row while loading.
 
-Release 2026.11.22 (`BUILD_DATE` 20261122): the refactor above, the UI
+Release 2026.12.07 (`BUILD_DATE` 20261207): the refactor above, the UI
 polish above, and the release profile (`lto = "fat"`, `strip`, workspace
 clippy lints). The release tag is what the GUI's Check for Update
-compares against; the release itself is built by `.github/workflows/build.yml`
-(Python app artifacts — there is no Rust job in CI yet).
+compares against. The release is built by `.github/workflows/build.yml`:
+the Python .dmg/.exe/.bin **and** the Rust binaries
+(`nguonc-app-macos-arm64`, `nguonc-macos-arm64`, and the Windows/Linux
+equivalents). The earlier 2026.11.22 release was deleted (2026-12-07)
+because it shipped Python-only — the Rust CI jobs did not exist yet, so
+the downloaded .dmg was the old GUI. macOS binaries are ad-hoc
+codesigned, not notarised — first launch may need right-click → Open.
 
 Be Vietnam Pro is embedded (`app/assets/BeVietnamPro-Regular.ttf`) so
 Vietnamese diacritics in movie titles render correctly.

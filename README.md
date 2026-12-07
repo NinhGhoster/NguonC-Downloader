@@ -80,7 +80,7 @@ cargo build --release --workspace
 ./target/release/nguonc scrape <movie-url>   # CLI (scrape works without VPN)
 ```
 
-See [`rust/README.md`](rust/README.md) for details. Resolve/download require a Vietnam IP (VPN); the embed host is VN-only. The Python app on `main` remains the shipped release; the Rust brand was verified loading on macOS 2026-11-22 and is released as 2026.11.22 (see `rust/README.md`).
+See [`rust/README.md`](rust/README.md) for details. Resolve/download require a Vietnam IP (VPN); the embed host is VN-only. The Python app on `main` remains the shipped release; the Rust brand was verified loading on macOS 2026-11-22 and is released as 2026.12.07 (see `rust/README.md`).
 
 ## Project Structure
 
