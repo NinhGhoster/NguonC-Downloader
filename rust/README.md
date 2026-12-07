@@ -86,10 +86,12 @@ UI polish (2026-11-22, `app/src/main.rs` only):
 Release 2026.12.07 (`BUILD_DATE` 20261207): the refactor above, the UI
 polish above, and the release profile (`lto = "fat"`, `strip`, workspace
 clippy lints). The release tag is what the GUI's Check for Update
-compares against. The release is built by `.github/workflows/build.yml`:
-the Python .dmg/.exe/.bin **and** the Rust binaries
-(`nguonc-app-macos-arm64`, `nguonc-macos-arm64`, and the Windows/Linux
-equivalents). The earlier 2026.11.22 release was deleted (2026-12-07)
+compares against. The release is built by `.github/workflows/build.yml` and attaches only
+the three Rust GUI binaries, one per OS (`nguonc-app-macos-arm64`,
+`nguonc-app-windows-x86_64.exe`, `nguonc-app-linux-x86_64`) — the first
+2026.12.07 publish attached 9 files (Rust CLI binaries + Python
+.dmg/.exe/.bin as well), which confused users, so it was trimmed to the
+three GUI apps. The earlier 2026.11.22 release was deleted (2026-12-07)
 because it shipped Python-only — the Rust CI jobs did not exist yet, so
 the downloaded .dmg was the old GUI. macOS binaries are ad-hoc
 codesigned, not notarised — first launch may need right-click → Open.

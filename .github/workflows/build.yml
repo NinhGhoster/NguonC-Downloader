@@ -174,23 +174,14 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [build-macos, build-windows, build-linux, build-rust-macos, build-rust-windows, build-rust-linux, rust-test]
+    # Only the Rust GUI app is released: one file per OS. The Python
+    # builds still run as CI but are not attached (the .dmg is the old
+    # GUI and confused users), and neither are the CLI binaries.
+    needs: [build-rust-macos, build-rust-windows, build-rust-linux, rust-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v7
-        with:
-          name: NguonC-Downloader-macOS
-          path: release
-      - uses: actions/download-artifact@v7
-        with:
-          name: NguonC-Downloader-Windows
-          path: release
-      - uses: actions/download-artifact@v7
-        with:
-          name: NguonC-Downloader-Linux
-          path: release
       - uses: actions/download-artifact@v7
         with:
           name: NguonC-Downloader-Rust-macOS
@@ -204,11 +195,11 @@ jobs:
           name: NguonC-Downloader-Rust-Linux
           path: release
       # download-artifact lands files flat in release/ already, but may
-      # nest an artifact one level deep; the Rust binary names are unique
-      # per platform, so flatten only the nested ones into release/ where
-      # `files: release/*` below can see them. -mindepth 2 matters: moving
-      # a file onto itself ("are the same file") fails the step, which is
-      # exactly how the first 2026.12.07 run failed.
+      # nest an artifact one level deep; the binary names are unique per
+      # platform, so flatten only the nested ones into release/.
+      # -mindepth 2 matters: moving a file onto itself ("are the same
+      # file") fails the step, which is exactly how the first 2026.12.07
+      # run failed.
       - name: Flatten Rust assets into release/
         run: |
           find release -mindepth 2 -type f \( -name 'nguonc-*' -o -name 'nguonc-app-*' \) -exec mv -t release/ {} +
@@ -218,4 +209,12 @@ jobs:
       - uses: softprops/action-gh-release@v3
         with:
           name: ${{ github.ref_name }}
-          files: release/*
+          body: |
+            NguonC Downloader (Rust) — download the app for your system:
+            - macOS (Apple Silicon): nguonc-app-macos-arm64
+            - Windows: nguonc-app-windows-x86_64.exe
+            - Linux: nguonc-app-linux-x86_64
+          files: |
+            release/nguonc-app-macos-arm64
+            release/nguonc-app-windows-x86_64.exe
+            release/nguonc-app-linux-x86_64
