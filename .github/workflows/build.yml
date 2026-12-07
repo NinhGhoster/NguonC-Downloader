@@ -90,10 +90,31 @@ jobs:
         working-directory: rust
       - name: Stage binaries
         run: |
-          mkdir -p dist-rust
+          mkdir -p dist-rust "NguonC Downloader.app/Contents/MacOS"
           cp target/release/nguonc dist-rust/nguonc-macos-arm64
-          cp target/release/nguonc-app dist-rust/nguonc-app-macos-arm64
-          codesign --force --sign - dist-rust/nguonc-macos-arm64 dist-rust/nguonc-app-macos-arm64
+          cp target/release/nguonc-app "NguonC Downloader.app/Contents/MacOS/nguonc-app"
+          cat > "NguonC Downloader.app/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleExecutable</key>
+            <string>nguonc-app</string>
+            <key>CFBundleIdentifier</key>
+            <string>org.nguonc.downloader</string>
+            <key>CFBundleName</key>
+            <string>NguonC Downloader</string>
+            <key>CFBundleVersion</key>
+            <string>${GITHUB_REF_NAME}</string>
+            <key>CFBundleShortVersionString</key>
+            <string>${GITHUB_REF_NAME}</string>
+            <key>CFBundlePackageType</key>
+            <string>APPL</string>
+          </dict>
+          </plist>
+          PLIST
+          codesign --force --deep --sign - "NguonC Downloader.app"
+          hdiutil create -volname "NguonC Downloader" -srcfolder "NguonC Downloader.app" -ov -format UDZO "dist-rust/NguonC.Downloader.dmg"
         working-directory: rust
       - uses: actions/upload-artifact@v6
         with:
@@ -116,7 +137,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force dist-rust | Out-Null
           Copy-Item target\release\nguonc.exe dist-rust\nguonc-windows-x86_64.exe
-          Copy-Item target\release\nguonc-app.exe dist-rust\nguonc-app-windows-x86_64.exe
+          Copy-Item target\release\nguonc-app.exe dist-rust\NguonC.Downloader.exe
         working-directory: rust
       - uses: actions/upload-artifact@v6
         with:
@@ -143,7 +164,7 @@ jobs:
         run: |
           mkdir -p dist-rust
           cp target/release/nguonc dist-rust/nguonc-linux-x86_64
-          cp target/release/nguonc-app dist-rust/nguonc-app-linux-x86_64
+          cp target/release/nguonc-app dist-rust/NguonC.Downloader.bin
         working-directory: rust
       - uses: actions/upload-artifact@v6
         with:
@@ -174,9 +195,12 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/')
-    # Only the Rust GUI app is released: one file per OS. The Python
-    # builds still run as CI but are not attached (the .dmg is the old
-    # GUI and confused users), and neither are the CLI binaries.
+    # Only the Rust GUI app is released: one file per OS, packaged like
+    # the previous Python releases — macOS as a .dmg containing a proper
+    # .app bundle, Linux as a .bin, Windows as a .exe. Bare binaries with
+    # no extension confused users (and on macOS a bare binary opens in
+    # Terminal instead of running as an app). The Python builds still run
+    # as CI but are not attached, and neither are the CLI binaries.
     needs: [build-rust-macos, build-rust-windows, build-rust-linux, rust-test]
     runs-on: ubuntu-latest
     permissions:
@@ -211,10 +235,10 @@ jobs:
           name: ${{ github.ref_name }}
           body: |
             NguonC Downloader (Rust) — download the app for your system:
-            - macOS (Apple Silicon): nguonc-app-macos-arm64
-            - Windows: nguonc-app-windows-x86_64.exe
-            - Linux: nguonc-app-linux-x86_64
+            - macOS: NguonC.Downloader.dmg
+            - Windows: NguonC.Downloader.exe
+            - Linux: NguonC.Downloader.bin
           files: |
-            release/nguonc-app-macos-arm64
-            release/nguonc-app-windows-x86_64.exe
-            release/nguonc-app-linux-x86_64
+            release/NguonC.Downloader.dmg
+            release/NguonC.Downloader.exe
+            release/NguonC.Downloader.bin

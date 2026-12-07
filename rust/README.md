@@ -87,14 +87,17 @@ Release 2026.12.07 (`BUILD_DATE` 20261207): the refactor above, the UI
 polish above, and the release profile (`lto = "fat"`, `strip`, workspace
 clippy lints). The release tag is what the GUI's Check for Update
 compares against. The release is built by `.github/workflows/build.yml` and attaches only
-the three Rust GUI binaries, one per OS (`nguonc-app-macos-arm64`,
-`nguonc-app-windows-x86_64.exe`, `nguonc-app-linux-x86_64`) — the first
-2026.12.07 publish attached 9 files (Rust CLI binaries + Python
-.dmg/.exe/.bin as well), which confused users, so it was trimmed to the
-three GUI apps. The earlier 2026.11.22 release was deleted (2026-12-07)
-because it shipped Python-only — the Rust CI jobs did not exist yet, so
-the downloaded .dmg was the old GUI. macOS binaries are ad-hoc
-codesigned, not notarised — first launch may need right-click → Open.
+the three Rust GUI apps, one per OS, packaged like the old Python
+releases: `NguonC.Downloader.dmg` (macOS, containing a proper `.app`
+bundle), `NguonC.Downloader.exe` (Windows), `NguonC.Downloader.bin`
+(Linux). The first 2026.12.07 publish attached bare binaries with no
+extension (`nguonc-app-macos-arm64` etc.), which confused users — on
+macOS a bare binary opens in Terminal instead of running as an app —
+so it was repackaged to match the previous version. The earlier
+2026.11.22 release was deleted (2026-12-07) because it shipped
+Python-only — the Rust CI jobs did not exist yet, so the downloaded
+.dmg was the old GUI. macOS binaries are ad-hoc codesigned, not
+notarised — first launch may need right-click → Open.
 
 Be Vietnam Pro is embedded (`app/assets/BeVietnamPro-Regular.ttf`) so
 Vietnamese diacritics in movie titles render correctly.
