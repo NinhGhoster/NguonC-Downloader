@@ -203,12 +203,15 @@ jobs:
         with:
           name: NguonC-Downloader-Rust-Linux
           path: release
-      # download-artifact may nest an artifact one level deep; the Rust
-      # binary names are unique per platform, so flatten them into release/
-      # where `files: release/*` below can see them.
+      # download-artifact lands files flat in release/ already, but may
+      # nest an artifact one level deep; the Rust binary names are unique
+      # per platform, so flatten only the nested ones into release/ where
+      # `files: release/*` below can see them. -mindepth 2 matters: moving
+      # a file onto itself ("are the same file") fails the step, which is
+      # exactly how the first 2026.12.07 run failed.
       - name: Flatten Rust assets into release/
         run: |
-          find release -type f \( -name 'nguonc-*' -o -name 'nguonc-app-*' \) -exec mv -t release/ {} +
+          find release -mindepth 2 -type f \( -name 'nguonc-*' -o -name 'nguonc-app-*' \) -exec mv -t release/ {} +
           ls -la release/
       - name: List release assets
         run: ls -la release/
