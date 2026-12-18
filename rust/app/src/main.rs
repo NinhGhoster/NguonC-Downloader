@@ -16,7 +16,7 @@ const GITHUB_API_LATEST: &str =
 const RELEASES_URL: &str = "https://github.com/NinhGhoster/NguonC-Downloader/releases";
 /// Build date of this brand (YYYYMMDDHHMM as yyyymmdd). Compared against the
 /// YYYY.MM.DD tag of the latest GitHub release for the update check.
-const BUILD_DATE: u32 = 20261207;
+const BUILD_DATE: u32 = 20261219;
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 enum ThemeMode {
@@ -141,11 +141,23 @@ enum UiMsg {
     UpdateCheck(Result<String, String>),
 }
 
+/// Default download folder. Windows has no `HOME` (it is `USERPROFILE`),
+/// so HOME-only lookup left Windows users with a relative "downloads".
+fn default_output_dir() -> String {
+    std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .map(|h| {
+            std::path::PathBuf::from(h)
+                .join("Downloads")
+                .to_string_lossy()
+                .into_owned()
+        })
+        .unwrap_or_else(|| "downloads".to_string())
+}
+
 impl NguoncApp {
     fn new(handle: tokio::runtime::Handle, logo: Option<egui::TextureHandle>) -> Self {
-        let output_dir = std::env::var("HOME")
-            .map(|h| format!("{h}/Downloads"))
-            .unwrap_or_else(|_| "downloads".to_string());
+        let output_dir = default_output_dir();
         Self {
             handle: Some(handle),
             output_dir,
@@ -385,9 +397,7 @@ impl NguoncApp {
         let vietnamese_title = self.vietnamese_title.clone();
         let mut out_dir = self.output_dir.trim().to_string();
         if out_dir.is_empty() {
-            out_dir = std::env::var("HOME")
-                .map(|h| format!("{h}/Downloads"))
-                .unwrap_or_else(|_| "downloads".to_string());
+            out_dir = default_output_dir();
         }
         if self.subfolder {
             let base = self.display_title();
