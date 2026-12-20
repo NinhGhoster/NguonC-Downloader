@@ -50,22 +50,12 @@ pub async fn resolve_one(
 }
 
 async fn resolve_inner(ep: &Episode, movie_url: &str) -> Result<String> {
-    if !http::can_h2() {
-        return Err(NguoncError::Other(
-            // Windows' bundled curl.exe has no HTTP/2, so this is the
-            // expected failure there until an h2 curl is bundled/found.
-            "embed host requires HTTP/2 but the curl found has no HTTP/2 \
-             (Windows' built-in curl.exe doesn't) — install curl from \
-             curl.se/windows or place an HTTP/2 curl.exe next to the app"
-                .into(),
-        ));
-    }
     let embed = &ep.embed;
     let parsed = url::Url::parse(embed)?;
     let origin = format!("{}://{}", parsed.scheme(), parsed.host_str().unwrap_or(""));
 
     // VPN round-trips to the VN-only embed host can be slow; 45s leaves
-    // headroom over curl's default while still failing fast on a dead link.
+    // headroom while still failing fast on a dead link.
     let shell = http::fetch(embed, Some(movie_url), "GET", &[], None, 45).await?;
     shell.check_status(embed)?;
     let shell_text = shell.text();

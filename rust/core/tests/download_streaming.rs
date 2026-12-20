@@ -1,5 +1,5 @@
 //! End-to-end test for the streaming download writer: segments are served
-//! by a tiny local HTTP server (one curl fetch each, as in production) and
+//! by a tiny local HTTP server (one fetch each, as in production) and
 //! the output must be the segments concatenated in playlist order —
 //! regardless of the order the fetches complete in.
 use std::io::{Read, Write};

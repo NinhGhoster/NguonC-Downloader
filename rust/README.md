@@ -121,10 +121,15 @@ host mean the VPN is off or slow: bootstrap requests allow 45 s and report
 
 ## Differences vs. Python
 
-- No yt-dlp / ffmpeg anywhere: HLS segments are fetched via `curl --http2`
-  and concatenated directly (sidesteps issue #2's failure class).
+- No yt-dlp / ffmpeg anywhere: HLS segments are fetched via the native
+  reqwest/rustls HTTP/2 client and concatenated directly (sidesteps
+  issue #2's failure class). No external curl either (since 2026.12.20;
+  earlier builds shelled out to system curl, which forced a bundled
+  curl.exe zip on Windows).
 - Temp `.m3u8` playlists are deleted after each download (Python leaves them
   in `$TMPDIR`).
-- Single binaries: `nguonc` ~2.6 MB, `nguonc-app` ~12 MB (vs. 46–135 MB Python bundles; measured from release builds 2026-11-22 — LTO did not shrink the GUI binary).
+- Single binaries: `nguonc` ~5.4 MB, `nguonc-app` ~14.8 MB (vs. 46–135 MB Python bundles; Linux release builds measured 2026-12-20).
 - Embed host still requires HTTP/2 + `Origin`/`Referer`; CDN segment 403s
-  are network/VPN issues, not code (curl works where Python clients get 403).
+  are network/VPN issues, not code (the native rustls client downloaded
+  fine with VN VPN on 2026-12-20; Python clients get 403 where curl and
+  the native client get 200).

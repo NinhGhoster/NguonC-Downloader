@@ -20,9 +20,9 @@ pub enum NguoncError {
     CloudflareBlocked {
         url: String,
     },
-    /// `curl` itself failed (DNS, connection reset, …).
-    Curl(String),
-    /// `curl -m` timed out.
+    /// Transport itself failed (DNS, TLS, connection reset, …).
+    Transport(String),
+    /// Request exceeded its total timeout.
     Timeout {
         url: String,
         timeout_secs: u64,
@@ -99,7 +99,7 @@ impl fmt::Display for NguoncError {
                 f,
                 "Blocked by Cloudflare on {url} (HTTP 403) — this IP is blocked, not the movie; try a different network/VPN"
             ),
-            Self::Curl(e) => write!(f, "curl failed: {e}"),
+            Self::Transport(e) => write!(f, "{e}"),
             Self::Timeout { url, timeout_secs } => write!(
                 f,
                 "Request timed out after {timeout_secs}s ({url}) — the site may be slow or your VPN connection dropped; check VPN Vietnam and retry"

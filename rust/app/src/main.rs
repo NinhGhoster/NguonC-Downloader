@@ -14,9 +14,30 @@ use std::time::{Duration, Instant};
 const GITHUB_API_LATEST: &str =
     "https://api.github.com/repos/NinhGhoster/NguonC-Downloader/releases/latest";
 const RELEASES_URL: &str = "https://github.com/NinhGhoster/NguonC-Downloader/releases";
-/// Build date of this brand (YYYYMMDDHHMM as yyyymmdd). Compared against the
-/// YYYY.MM.DD tag of the latest GitHub release for the update check.
-const BUILD_DATE: u32 = 20261219;
+/// Build date of this brand as YYYYMMDD, derived from the workspace
+/// version (`YYYY.MM.DD` in rust/Cargo.toml — the release tag date).
+/// Compared against the latest GitHub release tag for the update check.
+/// Derived, not hand-bumped: the version is the single source of truth,
+/// `release.sh` bumps it, and CI refuses to publish a tag that does not
+/// match it.
+const BUILD_DATE: u32 = parse_build_date(env!("CARGO_PKG_VERSION"));
+
+const fn parse_build_date(version: &str) -> u32 {
+    let bytes = version.as_bytes();
+    let mut parts = [0u32; 3];
+    let mut part = 0usize;
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if b == b'.' {
+            part += 1;
+        } else {
+            parts[part] = parts[part] * 10 + (b - b'0') as u32;
+        }
+        i += 1;
+    }
+    parts[0] * 10000 + parts[1] * 100 + parts[2]
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 enum ThemeMode {
@@ -388,7 +409,7 @@ impl NguoncApp {
         // fetches inside one episode use a fixed parallelism of 4 (the
         // value verified live in rust/README.md). Previously every episode
         // task spawned at once and `parallel` was passed per-episode as
-        // segment parallelism, so total curl processes were
+        // segment parallelism, so total segment fetches were
         // episodes × parallel, unbounded.
         let episode_semaphore =
             std::sync::Arc::new(tokio::sync::Semaphore::new(self.concurrency.max(1)));

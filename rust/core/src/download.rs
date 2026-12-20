@@ -1,6 +1,7 @@
 //! HLS download: parse decrypted playlist, fetch segments concurrently via
-//! curl (HTTP/2, browser headers), write in playlist order to a temp file,
-//! atomic rename. No yt-dlp, no ffmpeg — avoids the entire issue #2 failure class.
+//! the native HTTP/2 client (browser headers), write in playlist order to a
+//! temp file, atomic rename. No yt-dlp, no ffmpeg — avoids the entire
+//! issue #2 failure class.
 //!
 //! Segments are written to disk as soon as their turn comes: completed
 //! segments are held only in a small out-of-order buffer, so peak memory is
