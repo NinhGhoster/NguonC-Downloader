@@ -12,6 +12,7 @@ env:
 
 jobs:
   build-macos:
+    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -36,6 +37,7 @@ jobs:
           path: dist/NguonC Downloader.dmg
 
   build-windows:
+    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6
@@ -52,6 +54,7 @@ jobs:
           path: dist/NguonC Downloader.exe
 
   build-linux:
+    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -77,6 +80,7 @@ jobs:
   # just the Python ones — release 2026.11.22 shipped Python-only because
   # these jobs did not exist yet, so the downloaded .dmg was the old GUI.
   build-rust-macos:
+    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -125,6 +129,7 @@ jobs:
           path: rust/dist-rust
 
   build-rust-windows:
+    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -151,6 +156,7 @@ jobs:
           path: rust/dist-rust
 
   build-rust-linux:
+    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -171,9 +177,6 @@ jobs:
           mkdir -p dist-rust
           cp target/release/nguonc dist-rust/nguonc-linux-x86_64
           cp target/release/nguonc-app "dist-rust/NguonC Downloader.bin"
-          # Chrome extension (third brand, 2026-12-30): zipped from
-          # extension/ so users can load it unpacked; see README notice.
-          (cd .. && zip -r "rust/dist-rust/NguonC Downloader Extension.zip" extension -x 'extension/*.md')
         working-directory: rust
       - uses: actions/upload-artifact@v6
         with:
@@ -181,6 +184,7 @@ jobs:
           path: rust/dist-rust
 
   rust-test:
+    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -189,7 +193,7 @@ jobs:
       # match the workspace version fails here, before anything is
       # published (release needs this job). release.sh bumps + tags.
       - name: Check tag matches workspace version
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && !startsWith(github.ref, 'refs/tags/extension-')
         run: |
           version=$(grep -m1 '^version = ' rust/Cargo.toml | cut -d'"' -f2)
           if [ "$version" != "${{ github.ref_name }}" ]; then
@@ -267,14 +271,14 @@ jobs:
             the missing macOS/Windows app icons — but it cannot fix the
             Turnstile gate.
 
-            ## ✅ Use the Chrome extension instead
+            ## 🔜 Chrome extension coming 2026-12-31
 
-            **NguonC.Downloader.Extension.zip** runs inside your real Chrome,
-            where the player passes Turnstile legitimately. Unzip it, open
-            `chrome://extensions`, enable Developer mode, **Load unpacked**,
-            select the unzipped `extension` folder. Then open a movie on
-            phim.nguonc.com (VPN Vietnam), click the extension icon, tick
-            episodes, **Download selected**. Files save as `<Title>.EPnn.ts`.
+            A Chrome extension is currently under development: it runs
+            inside your real Chrome, where the player passes Turnstile legitimately, and
+            downloads single or batched episodes as `.ts` files. It is not
+            released yet — it will be published here on 2026-12-31 as a
+            separate extension release. Until then, episode downloading is
+            unavailable; watching in the browser still works.
 
             Desktop apps — **final desktop release** (kept for if/when the site relaxes the gate):
             - macOS: NguonC.Downloader.dmg
@@ -284,4 +288,36 @@ jobs:
             release/NguonC Downloader.dmg
             release/NguonC Downloader.exe
             release/NguonC Downloader.bin
-            release/NguonC Downloader Extension.zip
+
+  release-extension:
+    # Chrome extension releases are separate from desktop releases:
+    # tag extension-YYYY.MM.DD (first: extension-2026.12.31). Desktop
+    # final was 2026.12.30; this job only zips extension/ and publishes.
+    if: startsWith(github.ref, 'refs/tags/extension-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Zip extension
+        run: zip -r "NguonC Downloader Extension.zip" extension -x 'extension/*.md'
+      - uses: softprops/action-gh-release@v3
+        with:
+          name: Chrome extension ${{ github.ref_name }}
+          body: |
+            ## NguonC Downloader — Chrome extension
+
+            Since ~29 Dec 2026 the embed host requires Cloudflare Turnstile
+            proof before issuing a download grant (issues #3, #4), which the
+            desktop app cannot produce — 2026.12.30 was the final desktop
+            release. This extension runs inside your real Chrome, where the
+            player passes Turnstile legitimately.
+
+            Install: download **NguonC.Downloader.Extension.zip**, unzip,
+            open `chrome://extensions`, enable Developer mode,
+            **Load unpacked**, select the unzipped `extension` folder.
+            Then open a movie on phim.nguonc.com (VPN Vietnam), click the
+            extension icon, tick episodes, **Download selected**.
+            Files save as `<Title>.EPnn.ts`.
+          files: |
+            NguonC Downloader Extension.zip
