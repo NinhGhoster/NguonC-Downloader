@@ -6,7 +6,7 @@ resolver = "2"
 # Version = release tag date (YYYY.MM.DD), the single source of truth:
 # the app's BUILD_DATE derives from it, release.sh bumps it, and CI
 # refuses to publish a tag that does not match it.
-version = "2026.12.20"
+version = "2026.12.30"
 edition = "2024"
 license = "GPL-3.0-only"
 

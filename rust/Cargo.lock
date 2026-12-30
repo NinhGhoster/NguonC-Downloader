@@ -2245,7 +2245,7 @@ dependencies = [
 
 [[package]]
 name = "nguonc-app"
-version = "2026.12.20"
+version = "2026.12.30"
 dependencies = [
  "eframe",
  "nguonc-core",
@@ -2256,7 +2256,7 @@ dependencies = [
 
 [[package]]
 name = "nguonc-cli"
-version = "2026.12.20"
+version = "2026.12.30"
 dependencies = [
  "anyhow",
  "nguonc-core",
@@ -2265,7 +2265,7 @@ dependencies = [
 
 [[package]]
 name = "nguonc-core"
-version = "2026.12.20"
+version = "2026.12.30"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
