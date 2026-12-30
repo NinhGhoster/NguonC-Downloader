@@ -58,4 +58,5 @@ script loads the embed player in a small bottom-right iframe; the real
 player obtains its grant and the hook captures it, then segments
 download before moving to the next episode. Sequential grants respect
 the ~20 grants/hour/IP budget better than parallel players. Cancel
-button stops after the current step. Files: `<Title>.EPnn.ts`.
+button stops after the current step. Files save into a per-movie folder in Chrome's download folder:
+`<Title>/<Title>.EPnn.ts`, same layout as the desktop app.
