@@ -260,8 +260,10 @@ async function runQueue(tabId, items) {
       }
       cap.embedUrl = cap.embedUrl || item.embed;
       const epNum = String(item.name).replace(/[^\d]/g, '') || String(i + 1);
+      // One folder per movie inside Chrome's download folder, episodes
+      // inside it — same layout as the desktop app.
       const filename =
-        base + '.EP' + epNum.padStart(2, '0') + '.ts';
+        base + '/' + base + '.EP' + epNum.padStart(2, '0') + '.ts';
       await downloadCapture(cap, filename, label);
       queue.done++;
     } catch (e) {
@@ -327,7 +329,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (!cap) {
       setStatus('error', 'Nothing captured yet. Open the episode and press play first.');
     } else {
-      downloadCapture(cap, sanitizeBase(st.title) + '.ts', 'Episode')
+      const base = sanitizeBase(st.title);
+      downloadCapture(cap, base + '/' + base + '.ts', 'Episode')
         .then((detail) => setStatus('done', detail))
         .catch((e) => setStatus('error', String(e.message || e)));
     }
