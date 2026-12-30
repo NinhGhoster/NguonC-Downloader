@@ -133,6 +133,9 @@ struct NguoncApp {
     status_red: bool,
     loading: bool,
     downloading: bool,
+    /// Outcome of the current download batch, for the final status line.
+    batch_done: usize,
+    batch_failed: usize,
     rx: Option<Receiver<UiMsg>>,
     update_rx: Option<Receiver<UiMsg>>,
     update_info: Option<Result<String, String>>,
@@ -341,6 +344,11 @@ impl NguoncApp {
                 }
             }
             UiMsg::EpDone { ep, ok, err } => {
+                if ok {
+                    self.batch_done += 1;
+                } else {
+                    self.batch_failed += 1;
+                }
                 if let Some(row) = self.find_ep_mut(&ep) {
                     row.status = if ok {
                         "done".into()
@@ -359,8 +367,17 @@ impl NguoncApp {
                 self.downloading = false;
                 self.rx = None;
                 self.ep_progress.clear();
-                self.set_status("Download complete!", false);
-                self.push_line("$ All downloads finished".to_string(), TermColor::Grey);
+                // Never claim success for a batch with failures (issue
+                // #3: "Download complete!" over a failed episode).
+                let (msg, red) = batch_status(self.batch_done, self.batch_failed);
+                self.set_status(msg, red);
+                self.push_line(
+                    format!(
+                        "$ All downloads finished ({} done, {} failed)",
+                        self.batch_done, self.batch_failed
+                    ),
+                    TermColor::Grey,
+                );
             }
             UiMsg::UpdateCheck(result) => {
                 self.update_rx = None;
@@ -401,6 +418,8 @@ impl NguoncApp {
         self.terminal.clear();
         self.ep_line.clear();
         self.ep_progress.clear();
+        self.batch_done = 0;
+        self.batch_failed = 0;
         self.set_status("Downloading…", false);
         self.rx = Some(rx);
         self.downloading = true;
@@ -1271,4 +1290,45 @@ fn main() -> eframe::Result<()> {
             Ok(Box::new(NguoncApp::new(handle, logo)))
         }),
     )
+}
+
+/// Final status line for a download batch: (message, is_red). A batch
+/// with any failure must not read as success (issue #3).
+fn batch_status(done: usize, failed: usize) -> (String, bool) {
+    if failed == 0 {
+        ("Download complete!".to_string(), false)
+    } else if done == 0 {
+        (
+            format!("Download failed ({failed} episode(s)) — see terminal"),
+            true,
+        )
+    } else {
+        (
+            format!("Finished: {done} done, {failed} failed — see terminal"),
+            true,
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::batch_status;
+
+    #[test]
+    fn all_done_is_success() {
+        assert_eq!(
+            batch_status(3, 0),
+            ("Download complete!".to_string(), false)
+        );
+    }
+
+    #[test]
+    fn any_failure_is_red_and_counted() {
+        let (msg, red) = batch_status(2, 1);
+        assert!(red);
+        assert!(msg.contains("2 done, 1 failed"), "msg: {msg}");
+        let (msg, red) = batch_status(0, 1);
+        assert!(red);
+        assert!(msg.starts_with("Download failed"), "msg: {msg}");
+    }
 }

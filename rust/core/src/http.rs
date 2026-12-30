@@ -58,6 +58,12 @@ fn client() -> &'static reqwest::Client {
             // curl had no -L: a 3xx must surface to the caller, whose
             // check_status turns it into an error, not silently follow.
             .redirect(reqwest::redirect::Policy::none())
+            // Persist cookies across requests like a browser: since
+            // 2026-12-29 the embed host answers `session_denied` /
+            // Turnstile-without-grant, which smells like the bootstrap
+            // POST now has to present the session cookie the embed
+            // shell GET set. The curl transport never kept cookies.
+            .cookie_store(true)
             .build()
             .expect("reqwest client with rustls should always build")
     })

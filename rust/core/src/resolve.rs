@@ -91,43 +91,60 @@ async fn resolve_inner(ep: &Episode, movie_url: &str) -> Result<String> {
     })
     .to_string();
 
-    let resp = http::fetch(
-        api,
-        Some(embed),
-        "POST",
-        &[("Content-Type", "application/json"), ("Origin", &origin)],
-        Some(&body),
-        45,
-    )
-    .await?;
-    if resp.status == 429 || resp.status == 503 {
-        let retry = resp
-            .headers
-            .get("retry-after")
-            .and_then(|s| s.parse().ok())
-            .unwrap_or(60);
-        return Err(NguoncError::RateLimited {
-            retry_after_secs: retry,
-        });
+    // Browser-like headers: the real player POSTs from inside the embed
+    // iframe, and since 2026-12-29 the host answers `session_denied` /
+    // Turnstile-without-grant to requests that don't look like it
+    // (issues #3/#4; owner's own test 2026-12-30).
+    let headers = [
+        ("Content-Type", "application/json"),
+        ("Origin", &origin),
+        ("Accept", "application/json"),
+        ("Accept-Language", "vi,en;q=0.9"),
+        ("Sec-Fetch-Dest", "empty"),
+        ("Sec-Fetch-Mode", "cors"),
+        ("Sec-Fetch-Site", "same-origin"),
+    ];
+    // One retry when no grant is preissued: issuance looks score-based
+    // now, and a second attempt sometimes passes. More retries would
+    // burn the ~20 grants/hour/IP budget.
+    let mut opened = None;
+    for attempt in 0..=1 {
+        if attempt > 0 {
+            tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+        }
+        let resp = http::fetch(api, Some(embed), "POST", &headers, Some(&body), 45).await?;
+        if resp.status == 429 || resp.status == 503 {
+            let retry = resp
+                .headers
+                .get("retry-after")
+                .and_then(|s| s.parse().ok())
+                .unwrap_or(60);
+            return Err(NguoncError::RateLimited {
+                retry_after_secs: retry,
+            });
+        }
+        if resp.status != 200 {
+            // from_response extracts the host's JSON "error" code itself.
+            return Err(NguoncError::from_response(api, resp.status, &resp.body));
+        }
+        let envelope: serde_json::Value = serde_json::from_slice(&resp.body)?;
+        let candidate = if envelope["format"].as_str() == Some("aesgcm-v1") {
+            open_bootstrap(&envelope, api)?
+        } else {
+            envelope
+        };
+        if candidate["turnstileEnabled"].as_bool() == Some(true)
+            && candidate.get("preissued").is_none()
+        {
+            if attempt == 1 {
+                return Err(NguoncError::Turnstile);
+            }
+            continue;
+        }
+        opened = Some(candidate);
+        break;
     }
-    if resp.status != 200 {
-        let detail = serde_json::from_slice::<serde_json::Value>(&resp.body)
-            .ok()
-            .and_then(|v| v["error"].as_str().map(str::to_string))
-            .unwrap_or_default();
-        return Err(NguoncError::from_response(api, resp.status, &resp.body).map_detail(detail));
-    }
-
-    let envelope: serde_json::Value = serde_json::from_slice(&resp.body)?;
-    let opened = if envelope["format"].as_str() == Some("aesgcm-v1") {
-        open_bootstrap(&envelope, api)?
-    } else {
-        envelope.clone()
-    };
-
-    if opened["turnstileEnabled"].as_bool() == Some(true) && opened.get("preissued").is_none() {
-        return Err(NguoncError::Turnstile);
-    }
+    let opened = opened.expect("loop either opens, retries, or returns");
     let playlist_url = opened["preissued"]["playlist"]
         .as_str()
         .ok_or_else(|| NguoncError::parse("Bootstrap response has no preissued playlist"))?;

@@ -28,7 +28,7 @@ url = "2"
 # keeps curl's behaviour of honouring HTTP(S)_PROXY env / OS proxy settings.
 # Native roots (OS trust store, like curl/browsers) rather than webpki
 # roots, so TLS-inspecting proxies with a locally installed CA still work.
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots", "http2", "gzip", "brotli", "system-proxy"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots", "http2", "gzip", "brotli", "system-proxy", "cookies"] }
 
 [profile.release]
 lto = "fat"

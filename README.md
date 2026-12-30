@@ -2,6 +2,33 @@
 
 > **Disclaimer**: This project is for **educational and research purposes only**. It is intended to demonstrate technical concepts in web scraping, HLS video downloading, and cross-platform desktop application development. Users are responsible for complying with applicable laws and terms of service.
 
+> ## ⚠️ Status 2026-12-30: desktop downloads blocked — use the Chrome extension
+>
+> Since ~29 Dec 2026, the site's embed host (`embed*.streamc.xyz`) requires
+> **Cloudflare Turnstile** proof before it issues a download grant
+> (issues [#3](https://github.com/NinhGhoster/NguonC-Downloader/issues/3),
+> [#4](https://github.com/NinhGhoster/NguonC-Downloader/issues/4)).
+> Episodes still play in a browser, where Turnstile passes invisibly, but a
+> desktop app has no browser and cannot produce that proof — downloads fail
+> with `Turnstile verification required` or `session_denied`. This is a site
+> change, not an app bug, and no app update can bypass it without solving
+> captchas, which this project does not do.
+>
+> **Workaround — new Chrome extension** (same repo, `extension/`): it runs
+> inside your real Chrome, so the player passes Turnstile legitimately, and
+> it downloads single or batched episodes as `.ts` files. Download
+> **NguonC.Downloader.Extension.zip** from the
+> [latest release](https://github.com/NinhGhoster/NguonC-Downloader/releases),
+> unzip, then Chrome → `chrome://extensions` → Developer mode →
+> **Load unpacked** → select the unzipped `extension` folder. Open a movie
+> (VPN Vietnam), click the extension icon, tick episodes, **Download
+> selected**.
+>
+> **2026.12.30 is the final desktop release.** The apps below include the
+> icon + error-message fixes, but desktop development ends here — the Chrome
+> extension is the way forward. If the site ever relaxes the gate, the final
+> desktop build should work again as-is.
+
 A cross-platform desktop app that downloads movies from **phim.nguonc.com** with maximum speed. Handles the site's obfuscated, AES-GCM-encrypted m3u8 streams automatically. Built-in `yt-dlp` — no external tools needed.
 
 ## Features

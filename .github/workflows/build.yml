@@ -90,9 +90,10 @@ jobs:
         working-directory: rust
       - name: Stage binaries
         run: |
-          mkdir -p dist-rust "NguonC Downloader.app/Contents/MacOS"
+          mkdir -p dist-rust "NguonC Downloader.app/Contents/MacOS" "NguonC Downloader.app/Contents/Resources"
           cp target/release/nguonc dist-rust/nguonc-macos-arm64
           cp target/release/nguonc-app "NguonC Downloader.app/Contents/MacOS/nguonc-app"
+          cp ../assets/icon.icns "NguonC Downloader.app/Contents/Resources/icon.icns"
           cat > "NguonC Downloader.app/Contents/Info.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -110,6 +111,8 @@ jobs:
             <string>${GITHUB_REF_NAME}</string>
             <key>CFBundlePackageType</key>
             <string>APPL</string>
+            <key>CFBundleIconFile</key>
+            <string>icon.icns</string>
           </dict>
           </plist>
           PLIST
@@ -168,6 +171,9 @@ jobs:
           mkdir -p dist-rust
           cp target/release/nguonc dist-rust/nguonc-linux-x86_64
           cp target/release/nguonc-app "dist-rust/NguonC Downloader.bin"
+          # Chrome extension (third brand, 2026-12-30): zipped from
+          # extension/ so users can load it unpacked; see README notice.
+          (cd .. && zip -r "rust/dist-rust/NguonC Downloader Extension.zip" extension -x 'extension/*.md')
         working-directory: rust
       - uses: actions/upload-artifact@v6
         with:
@@ -250,7 +256,27 @@ jobs:
         with:
           name: ${{ github.ref_name }}
           body: |
-            NguonC Downloader (Rust) — download the app for your system:
+            ## ⚠️ Desktop app downloads are currently blocked by the site
+
+            Since ~29 Dec 2026 the embed host requires Cloudflare Turnstile
+            proof before issuing a download grant (issues #3, #4). A desktop
+            app cannot produce that proof, so episode downloads fail with
+            "Turnstile verification required" / "session_denied" even though
+            the same episode plays fine in a browser. This release fixes the
+            misleading "Download complete!" status, the raw error dump, and
+            the missing macOS/Windows app icons — but it cannot fix the
+            Turnstile gate.
+
+            ## ✅ Use the Chrome extension instead
+
+            **NguonC.Downloader.Extension.zip** runs inside your real Chrome,
+            where the player passes Turnstile legitimately. Unzip it, open
+            `chrome://extensions`, enable Developer mode, **Load unpacked**,
+            select the unzipped `extension` folder. Then open a movie on
+            phim.nguonc.com (VPN Vietnam), click the extension icon, tick
+            episodes, **Download selected**. Files save as `<Title>.EPnn.ts`.
+
+            Desktop apps — **final desktop release** (kept for if/when the site relaxes the gate):
             - macOS: NguonC.Downloader.dmg
             - Windows: NguonC.Downloader.exe
             - Linux: NguonC.Downloader.bin
@@ -258,3 +284,4 @@ jobs:
             release/NguonC Downloader.dmg
             release/NguonC Downloader.exe
             release/NguonC Downloader.bin
+            release/NguonC Downloader Extension.zip

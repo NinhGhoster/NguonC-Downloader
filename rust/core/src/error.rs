@@ -57,7 +57,19 @@ impl NguoncError {
                 url: url.to_string(),
             };
         }
-        let detail: String = text.chars().filter(|c| !c.is_control()).take(200).collect();
+        // Prefer the host's own error code over a raw body snippet: the
+        // playlist endpoint answers `<token>{"error":"session_denied"}`,
+        // and dumping that token into the UI (issue #3) helps nobody.
+        let detail = extract_error_code(&text)
+            .map(|code| match code.as_str() {
+                "session_denied" => format!(
+                    "{code} — embed host refused the session; retry, or try a different network/VPN Vietnam"
+                ),
+                _ => code,
+            })
+            .unwrap_or_else(|| {
+                text.chars().filter(|c| !c.is_control()).take(200).collect()
+            });
         Self::Http {
             url: url.to_string(),
             status,
@@ -68,17 +80,22 @@ impl NguoncError {
     pub fn parse(msg: impl Into<String>) -> Self {
         Self::Parse(msg.into())
     }
+}
 
-    /// Replace the body snippet of an `Http` error with a parsed error
-    /// detail (e.g. the embed host's JSON `"error"` field), when present.
-    pub fn map_detail(mut self, detail: String) -> Self {
-        if let Self::Http { detail: d, .. } = &mut self
-            && !detail.is_empty()
-        {
-            *d = detail;
-        }
-        self
+/// The `"error"` code from a response body, whether the body is pure
+/// JSON (`{"error":"wrong_origin"}`) or carries the error object after
+/// other content (the playlist endpoint's `<token>{"error":…}`).
+fn extract_error_code(text: &str) -> Option<String> {
+    if let Ok(v) = serde_json::from_str::<serde_json::Value>(text)
+        && let Some(code) = v["error"].as_str()
+    {
+        return Some(code.to_string());
     }
+    let rest = text.split_once("\"error\"")?.1.trim_start();
+    let rest = rest.strip_prefix(':')?.trim_start();
+    let rest = rest.strip_prefix('"')?;
+    let end = rest.find('"')?;
+    Some(rest[..end].to_string())
 }
 
 impl fmt::Display for NguoncError {
@@ -108,7 +125,10 @@ impl fmt::Display for NguoncError {
                 f,
                 "Rate limited by embed host (retry after {retry_after_secs}s)"
             ),
-            Self::Turnstile => write!(f, "Turnstile verification required (no preissued grant)"),
+            Self::Turnstile => write!(
+                f,
+                "Turnstile verification required (no preissued grant) — the site is demanding a captcha check; retry later or change VPN server"
+            ),
             Self::WrongOrigin => write!(f, "Invalid bootstrap api URL"),
             Self::Parse(msg) => write!(f, "{msg}"),
             Self::Unsupported(msg) => write!(f, "{msg}"),
@@ -183,3 +203,46 @@ impl From<aes_gcm::Error> for NguoncError {
 
 /// Convenience alias used by every public core function.
 pub type Result<T> = std::result::Result<T, NguoncError>;
+
+#[cfg(test)]
+mod tests {
+    use super::NguoncError;
+
+    fn detail_of(body: &str) -> String {
+        match NguoncError::from_response("https://embed.example/x", 403, body.as_bytes()) {
+            NguoncError::Http { detail, .. } => detail,
+            other => panic!("expected Http error, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn pure_json_error_code_is_extracted() {
+        assert_eq!(detail_of(r#"{"error":"wrong_origin"}"#), "wrong_origin");
+    }
+
+    #[test]
+    fn token_prefixed_error_code_is_extracted_without_the_token() {
+        // Issue #3: the playlist endpoint answers
+        // `<token>{"error":"session_denied"}` and the UI showed the
+        // whole raw body. Only the code (plus a hint) may surface.
+        let body = "VdFVFNDNIVk5CYkc1TmN6SlllMHB...{\"error\":\"session_denied\"}";
+        let detail = detail_of(body);
+        assert!(detail.starts_with("session_denied"), "detail: {detail}");
+        assert!(!detail.contains("VdFVFND"), "token leaked: {detail}");
+    }
+
+    #[test]
+    fn non_json_body_falls_back_to_snippet() {
+        assert_eq!(detail_of("Service Unavailable"), "Service Unavailable");
+    }
+
+    #[test]
+    fn cloudflare_block_still_detected() {
+        let err = NguoncError::from_response(
+            "https://phim.nguonc.com/x",
+            403,
+            b"<title>Attention Required! | Cloudflare</title>",
+        );
+        assert!(matches!(err, NguoncError::CloudflareBlocked { .. }));
+    }
+}
