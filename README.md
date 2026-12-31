@@ -22,7 +22,7 @@
 > [extension release](https://github.com/NinhGhoster/NguonC-Downloader/releases/tag/2026.12.31),
 > unzip, then Chrome → `chrome://extensions` → Developer mode → **Load
 > unpacked** → select the unzipped `extension` folder. Open a movie
-> (VPN Vietnam), click the extension icon, tick episodes, **Download
+> (the site only works from a Vietnam IP — use a Vietnam VPN if you're outside Vietnam), click the extension icon, tick episodes, **Download
 > selected**.
 >
 > **2026.12.30 is the final desktop release.** The apps below include the

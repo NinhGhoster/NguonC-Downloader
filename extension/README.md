@@ -22,7 +22,7 @@ Turnstile in the user's own Chrome.
 
 ## Use
 
-1. VPN Vietnam on. Open a movie on phim.nguonc.com, open an episode,
+1. Open a movie on phim.nguonc.com (the site only works from a Vietnam IP — use a Vietnam VPN if you're outside Vietnam), open an episode,
    press play, let the player load.
 2. Click the extension icon. When it says the grant/playlist was
    captured, click **Download this episode**.
