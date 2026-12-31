@@ -19,7 +19,7 @@
 > Turnstile legitimately, and it downloads single or batched episodes as
 > `.ts` files into a per-movie folder. Download
 > **NguonC.Downloader.Extension.zip** from the
-> [extension release](https://github.com/NinhGhoster/NguonC-Downloader/releases/tag/extension-2026.12.31),
+> [extension release](https://github.com/NinhGhoster/NguonC-Downloader/releases/tag/2026.12.31),
 > unzip, then Chrome → `chrome://extensions` → Developer mode → **Load
 > unpacked** → select the unzipped `extension` folder. Open a movie
 > (VPN Vietnam), click the extension icon, tick episodes, **Download
