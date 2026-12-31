@@ -303,7 +303,7 @@ jobs:
         run: zip -r "NguonC Downloader Extension.zip" extension -x 'extension/*.md'
       - uses: softprops/action-gh-release@v3
         with:
-          name: Chrome extension ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
           body: |
             ## NguonC Downloader — Chrome extension
 
