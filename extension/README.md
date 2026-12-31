@@ -26,8 +26,9 @@ Turnstile in the user's own Chrome.
    press play, let the player load.
 2. Click the extension icon. When it says the grant/playlist was
    captured, click **Download this episode**.
-3. File saves to Chrome's download folder as `<Title>.ts`
-   (MPEG-TS segments concatenated, same content the apps produce).
+3. File saves into a per-movie folder in Chrome's download folder:
+   `<Title>/<Title>.ts` (MPEG-TS segments concatenated, same content
+   the apps produce).
 
 ## How it works
 
@@ -50,7 +51,7 @@ Turnstile in the user's own Chrome.
   plan on unpacked/zip sideload.
 - Filename `<Title>.EPnn.ts` from page title + episode number (no season).
 
-## Batch queue (v0.2.0)
+## Batch queue
 
 Popup lists servers/episodes from the movie page (`data-episode-url`
 JSON). Tick episodes → **Download selected**. For each, the content

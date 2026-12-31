@@ -2,7 +2,7 @@
 
 > **Disclaimer**: This project is for **educational and research purposes only**. It is intended to demonstrate technical concepts in web scraping, HLS video downloading, and cross-platform desktop application development. Users are responsible for complying with applicable laws and terms of service.
 
-> ## ⚠️ Status 2026-12-30: desktop downloads blocked — Chrome extension coming 2026-12-31
+> ## ⚠️ Status 2026-12-30: desktop downloads blocked — use the Chrome extension
 >
 > Since ~29 Dec 2026, the site's embed host (`embed*.streamc.xyz`) requires
 > **Cloudflare Turnstile** proof before it issues a download grant
@@ -14,15 +14,16 @@
 > change, not an app bug, and no app update can bypass it without solving
 > captchas, which this project does not do.
 >
-> **Workaround — Chrome extension, currently under development** (same
-> repo, `extension/`), **releasing 2026-12-31**: it runs inside your real
-> Chrome, so the player passes Turnstile legitimately, and it downloads
-> single or batched episodes as `.ts` files. It is **not released yet** —
-> check the
-> [releases page](https://github.com/NinhGhoster/NguonC-Downloader/releases)
-> on 2026-12-31 for **NguonC.Downloader.Extension.zip**, then unzip and load
-> it via Chrome → `chrome://extensions` → Developer mode → **Load
-> unpacked**.
+> **Workaround — Chrome extension** (branch `Chrome-ext`, released
+> 2026-12-31): it runs inside your real Chrome, so the player passes
+> Turnstile legitimately, and it downloads single or batched episodes as
+> `.ts` files into a per-movie folder. Download
+> **NguonC.Downloader.Extension.zip** from the
+> [extension release](https://github.com/NinhGhoster/NguonC-Downloader/releases/tag/extension-2026.12.31),
+> unzip, then Chrome → `chrome://extensions` → Developer mode → **Load
+> unpacked** → select the unzipped `extension` folder. Open a movie
+> (VPN Vietnam), click the extension icon, tick episodes, **Download
+> selected**.
 >
 > **2026.12.30 is the final desktop release.** The apps below include the
 > icon + error-message fixes, but desktop development ends here — the Chrome
