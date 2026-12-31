@@ -12,7 +12,7 @@ env:
 
 jobs:
   build-macos:
-    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
+    if: ${{ false }}
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -37,7 +37,7 @@ jobs:
           path: dist/NguonC Downloader.dmg
 
   build-windows:
-    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
+    if: ${{ false }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6
@@ -54,7 +54,7 @@ jobs:
           path: dist/NguonC Downloader.exe
 
   build-linux:
-    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
+    if: ${{ false }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -80,7 +80,7 @@ jobs:
   # just the Python ones — release 2026.11.22 shipped Python-only because
   # these jobs did not exist yet, so the downloaded .dmg was the old GUI.
   build-rust-macos:
-    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
+    if: ${{ false }}
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -129,7 +129,7 @@ jobs:
           path: rust/dist-rust
 
   build-rust-windows:
-    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
+    if: ${{ false }}
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -156,7 +156,7 @@ jobs:
           path: rust/dist-rust
 
   build-rust-linux:
-    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -184,7 +184,7 @@ jobs:
           path: rust/dist-rust
 
   rust-test:
-    if: ${{ !startsWith(github.ref, 'refs/tags/extension-') }}
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -219,7 +219,7 @@ jobs:
         working-directory: rust
 
   release:
-    if: startsWith(github.ref, 'refs/tags/')
+    if: ${{ false }}
     # Only the Rust GUI app is released: one file per OS — macOS as a
     # .dmg containing a proper .app bundle, Linux as a .bin, Windows as
     # a bare .exe (native HTTP/2 transport since 2026.12.20; the
@@ -293,7 +293,7 @@ jobs:
     # Chrome extension releases are separate from desktop releases:
     # tag extension-YYYY.MM.DD (first: extension-2026.12.31). Desktop
     # final was 2026.12.30; this job only zips extension/ and publishes.
-    if: startsWith(github.ref, 'refs/tags/extension-')
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:
       contents: write
