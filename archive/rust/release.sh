@@ -14,17 +14,17 @@ branch=$(git branch --show-current)
 [ -z "$(git status --porcelain)" ] || { echo "Working tree not clean — commit first"; exit 1; }
 
 today=$(date +%Y.%m.%d)
-current=$(grep -m1 '^version = ' rust/Cargo.toml | cut -d'"' -f2)
+current=$(grep -m1 '^version = ' archive/rust/Cargo.toml | cut -d'"' -f2)
 if [ "$current" != "$today" ]; then
   python3 - "$today" <<'PY'
 import re, sys
-path = "rust/Cargo.toml"
+path = "archive/rust/Cargo.toml"
 text = open(path).read()
 text = re.sub(r'^version = "[^"]*"', f'version = "{sys.argv[1]}"', text, count=1, flags=re.M)
 open(path, "w").write(text)
 PY
   (cd rust && cargo update -w --offline 2>/dev/null || cargo update -w)
-  git add rust/Cargo.toml rust/Cargo.lock
+  git add archive/rust/Cargo.toml archive/rust/Cargo.lock
   git commit -m "Release $today"
   echo "Version bumped $current -> $today"
 else

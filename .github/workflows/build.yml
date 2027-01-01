@@ -1,298 +1,22 @@
 name: Build
 
+# Current product: Chrome extension. Tag YYYY.MM.DD (plain date, tag and
+# title) zips extension/ and publishes the release.
+# Python (archive/python/) and Rust desktop (archive/rust/, final release
+# 2026.12.30) are archived; their build jobs were removed 2027-01-01.
+# Reviving Rust desktop means restoring its jobs from git history.
+
 on:
   push:
     tags:
       - '*'
-  pull_request:
   workflow_dispatch:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-  build-macos:
-    if: ${{ false }}
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v6
-      - uses: astral-sh/setup-uv@v5
-        with:
-          python-version: '3.12'
-      - name: Install dependencies
-        run: uv sync --frozen
-      - name: Cache Flutter SDK
-        uses: actions/cache@v4
-        with:
-          path: ~/flutter
-          key: flutter-${{ runner.os }}-3.44.8
-      - name: Build .app bundle
-        run: bash build_macos.sh
-      - name: Create .dmg
-        run: hdiutil create -volname "NguonC Downloader" -srcfolder "dist/NguonC Downloader.app" -ov -format UDZO "dist/NguonC Downloader.dmg"
-      - uses: actions/upload-artifact@v6
-        with:
-          name: NguonC-Downloader-macOS
-          path: dist/NguonC Downloader.dmg
-
-  build-windows:
-    if: ${{ false }}
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: astral-sh/setup-uv@v5
-        with:
-          python-version: '3.12'
-      - name: Install dependencies
-        run: uv sync --frozen
-      - name: Build .exe
-        run: uv run flet pack nguonc_app.py --name "NguonC Downloader" --icon assets/icon.ico
-      - uses: actions/upload-artifact@v6
-        with:
-          name: NguonC-Downloader-Windows
-          path: dist/NguonC Downloader.exe
-
-  build-linux:
-    if: ${{ false }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: astral-sh/setup-uv@v5
-        with:
-          python-version: '3.12'
-      - name: Install system dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y libgtk-3-dev libwebkit2gtk-4.1-dev xclip xvfb
-      - name: Install Python dependencies
-        run: uv sync --frozen
-      - name: Build
-        run: xvfb-run uv run flet pack nguonc_app.py --name "NguonC Downloader" --icon assets/icon.png
-      - name: Rename for release
-        run: mv "dist/NguonC Downloader" "dist/NguonC Downloader.bin"
-      - uses: actions/upload-artifact@v6
-        with:
-          name: NguonC-Downloader-Linux
-          path: dist/NguonC Downloader.bin
-
-  # Rust port (branch `rust`): the release must ship Rust binaries, not
-  # just the Python ones — release 2026.11.22 shipped Python-only because
-  # these jobs did not exist yet, so the downloaded .dmg was the old GUI.
-  build-rust-macos:
-    if: ${{ false }}
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: rust
-      - name: Build Rust binaries
-        run: cargo build --release --workspace
-        working-directory: rust
-      - name: Stage binaries
-        run: |
-          mkdir -p dist-rust "NguonC Downloader.app/Contents/MacOS" "NguonC Downloader.app/Contents/Resources"
-          cp target/release/nguonc dist-rust/nguonc-macos-arm64
-          cp target/release/nguonc-app "NguonC Downloader.app/Contents/MacOS/nguonc-app"
-          cp ../assets/icon.icns "NguonC Downloader.app/Contents/Resources/icon.icns"
-          cat > "NguonC Downloader.app/Contents/Info.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>CFBundleExecutable</key>
-            <string>nguonc-app</string>
-            <key>CFBundleIdentifier</key>
-            <string>org.nguonc.downloader</string>
-            <key>CFBundleName</key>
-            <string>NguonC Downloader</string>
-            <key>CFBundleVersion</key>
-            <string>${GITHUB_REF_NAME}</string>
-            <key>CFBundleShortVersionString</key>
-            <string>${GITHUB_REF_NAME}</string>
-            <key>CFBundlePackageType</key>
-            <string>APPL</string>
-            <key>CFBundleIconFile</key>
-            <string>icon.icns</string>
-          </dict>
-          </plist>
-          PLIST
-          codesign --force --deep --sign - "NguonC Downloader.app"
-          hdiutil create -volname "NguonC Downloader" -srcfolder "NguonC Downloader.app" -ov -format UDZO "dist-rust/NguonC Downloader.dmg"
-        working-directory: rust
-      - uses: actions/upload-artifact@v6
-        with:
-          name: NguonC-Downloader-Rust-macOS
-          path: rust/dist-rust
-
-  build-rust-windows:
-    if: ${{ false }}
-    runs-on: windows-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: rust
-      - name: Build Rust binaries
-        run: cargo build --release --workspace
-        working-directory: rust
-      - name: Stage binaries
-        run: |
-          New-Item -ItemType Directory -Force dist-rust | Out-Null
-          Copy-Item target\release\nguonc.exe dist-rust\nguonc-windows-x86_64.exe
-          # Bare .exe: the native reqwest/rustls transport speaks HTTP/2
-          # itself (VN download verified 2026-12-20), so the bundled
-          # curl.exe + zip from 2026.12.19 are no longer needed.
-          Copy-Item target\release\nguonc-app.exe "dist-rust\NguonC Downloader.exe"
-        working-directory: rust
-      - uses: actions/upload-artifact@v6
-        with:
-          name: NguonC-Downloader-Rust-Windows
-          path: rust/dist-rust
-
-  build-rust-linux:
-    if: ${{ false }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: rust
-      - name: Install system dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libssl-dev
-      - name: Build Rust binaries
-        run: cargo build --release --workspace
-        working-directory: rust
-      - name: Stage binaries
-        run: |
-          mkdir -p dist-rust
-          cp target/release/nguonc dist-rust/nguonc-linux-x86_64
-          cp target/release/nguonc-app "dist-rust/NguonC Downloader.bin"
-        working-directory: rust
-      - uses: actions/upload-artifact@v6
-        with:
-          name: NguonC-Downloader-Rust-Linux
-          path: rust/dist-rust
-
-  rust-test:
-    if: ${{ false }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v6
-      # Nobody has to remember the version bump: a tag that does not
-      # match the workspace version fails here, before anything is
-      # published (release needs this job). release.sh bumps + tags.
-      - name: Check tag matches workspace version
-        if: startsWith(github.ref, 'refs/tags/') && !startsWith(github.ref, 'refs/tags/extension-')
-        run: |
-          version=$(grep -m1 '^version = ' rust/Cargo.toml | cut -d'"' -f2)
-          if [ "$version" != "${{ github.ref_name }}" ]; then
-            echo "::error::Tag ${{ github.ref_name }} != workspace version $version (rust/Cargo.toml). Run ./release.sh, or bump the version, commit, delete the tag and re-tag."
-            exit 1
-          fi
-          echo "Tag matches workspace version $version"
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: rust
-      - name: Install system dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libssl-dev
-      - name: Check formatting, lints and tests
-        run: |
-          cargo fmt --all -- --check
-          cargo clippy --workspace --all-targets
-          cargo test --workspace
-        working-directory: rust
-
-  release:
-    if: ${{ false }}
-    # Only the Rust GUI app is released: one file per OS — macOS as a
-    # .dmg containing a proper .app bundle, Linux as a .bin, Windows as
-    # a bare .exe (native HTTP/2 transport since 2026.12.20; the
-    # 2026.12.19 zip with bundled curl.exe is gone). Bare binaries with
-    # no extension confused users (and on macOS a bare binary opens in
-    # Terminal instead of running as an app). The Python builds still run
-    # as CI but are not attached, and neither are the CLI binaries.
-    needs: [build-rust-macos, build-rust-windows, build-rust-linux, rust-test]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v7
-        with:
-          name: NguonC-Downloader-Rust-macOS
-          path: release
-      - uses: actions/download-artifact@v7
-        with:
-          name: NguonC-Downloader-Rust-Windows
-          path: release
-      - uses: actions/download-artifact@v7
-        with:
-          name: NguonC-Downloader-Rust-Linux
-          path: release
-      # download-artifact lands files flat in release/ already, but may
-      # nest an artifact one level deep; the binary names are unique per
-      # platform, so flatten only the nested ones into release/.
-      # -mindepth 2 matters: moving a file onto itself ("are the same
-      # file") fails the step, which is exactly how the first 2026.12.07
-      # run failed.
-      - name: Flatten Rust assets into release/
-        run: |
-          find release -mindepth 2 -type f \( -name 'nguonc-*' -o -name 'nguonc-app-*' -o -name 'NguonC*' \) -exec mv -t release/ {} +
-          ls -la release/
-      - name: List release assets
-        run: ls -la release/
-      - uses: softprops/action-gh-release@v3
-        with:
-          name: ${{ github.ref_name }}
-          body: |
-            ## ⚠️ Desktop app downloads are currently blocked by the site
-
-            Since ~29 Dec 2026 the embed host requires Cloudflare Turnstile
-            proof before issuing a download grant (issues #3, #4). A desktop
-            app cannot produce that proof, so episode downloads fail with
-            "Turnstile verification required" / "session_denied" even though
-            the same episode plays fine in a browser. This release fixes the
-            misleading "Download complete!" status, the raw error dump, and
-            the missing macOS/Windows app icons — but it cannot fix the
-            Turnstile gate.
-
-            ## 🔜 Chrome extension coming 2026-12-31
-
-            A Chrome extension is currently under development: it runs
-            inside your real Chrome, where the player passes Turnstile legitimately, and
-            downloads single or batched episodes as `.ts` files. It is not
-            released yet — it will be published here on 2026-12-31 as a
-            separate extension release. Until then, episode downloading is
-            unavailable; watching in the browser still works.
-
-            Desktop apps — **final desktop release** (kept for if/when the site relaxes the gate):
-            - macOS: NguonC.Downloader.dmg
-            - Windows: NguonC.Downloader.exe
-            - Linux: NguonC.Downloader.bin
-          files: |
-            release/NguonC Downloader.dmg
-            release/NguonC Downloader.exe
-            release/NguonC Downloader.bin
-
   release-extension:
-    # Chrome extension releases are separate from desktop releases:
-    # tag extension-YYYY.MM.DD (first: extension-2026.12.31). Desktop
-    # final was 2026.12.30; this job only zips extension/ and publishes.
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:
@@ -316,8 +40,9 @@ jobs:
             Install: download **NguonC.Downloader.Extension.zip**, unzip,
             open `chrome://extensions`, enable Developer mode,
             **Load unpacked**, select the unzipped `extension` folder.
-            Then open a movie on phim.nguonc.com (VPN Vietnam), click the
-            extension icon, tick episodes, **Download selected**.
-            Files save as `<Title>.EPnn.ts`.
+            Then open a movie on phim.nguonc.com (the site only works from
+            a Vietnam IP — use a Vietnam VPN if you're outside Vietnam),
+            click the extension icon, tick episodes, **Download selected**.
+            Files save into a per-movie folder as `<Title>/<Title>.EPnn.ts`.
           files: |
             NguonC Downloader Extension.zip

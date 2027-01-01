@@ -33,7 +33,7 @@ on `main`; old releases are preserved by their date tags.
 | Version | Code | Status |
 |---|---|---|
 | Python desktop app (Flet GUI, yt-dlp) | `archive/python/` | Archived. First version, Jun 2026. |
-| Rust desktop app (egui GUI) | `rust/` | Final desktop release [2026.12.30](https://github.com/NinhGhoster/NguonC-Downloader/releases/tag/2026.12.30). Blocked by Turnstile since ~29 Dec 2026; kept because it may work again if the site relaxes the gate, or adapt to other platforms. |
+| Rust desktop app (egui GUI) | `archive/rust/` | Final desktop release [2026.12.30](https://github.com/NinhGhoster/NguonC-Downloader/releases/tag/2026.12.30). Blocked by Turnstile since ~29 Dec 2026; kept because it may work again if the site relaxes the gate, or adapt to other platforms. |
 | Chrome extension (Manifest V3, JavaScript) | `extension/` | **Current.** Released [2026.12.31](https://github.com/NinhGhoster/NguonC-Downloader/releases/tag/2026.12.31). |
 
 Releases use plain date tags (`YYYY.MM.DD`) for every version.
@@ -106,7 +106,7 @@ xvfb-run uv run flet pack nguonc_app.py --name "NguonC Downloader"
 
 ## Rust version (branch `rust`)
 
-A native Rust port lives in [`rust/`](rust/) on the `rust` branch — same engine protocol, no Python/yt-dlp/ffmpeg at all (HTTP/2 via system `curl`, segments concatenated directly). Single ~12 MB binary vs 46–135 MB Python bundles.
+A native Rust port lives in [`archive/rust/`](archive/rust/) — same engine protocol, no Python/yt-dlp/ffmpeg at all. Single ~12 MB binary vs 46–135 MB Python bundles.
 
 ```bash
 git checkout rust
@@ -116,7 +116,7 @@ cargo build --release --workspace
 ./target/release/nguonc scrape <movie-url>   # CLI (scrape works without VPN)
 ```
 
-See [`rust/README.md`](rust/README.md) for details. Resolve/download require a Vietnam IP (VPN); the embed host is VN-only. The Python app on `main` remains the shipped release; the Rust brand was verified loading on macOS 2026-11-22 and is released as 2026.12.07 (see `rust/README.md`).
+See [`archive/rust/README.md`](archive/rust/README.md) for details. Resolve/download require a Vietnam IP — a Vietnam VPN only if outside Vietnam; the embed host is VN-only.
 
 ## Project Structure
 
