@@ -16,8 +16,8 @@ per-movie folder as `<Title>/<Title>.EPnn.ts`, original quality.
 2. Chrome → `chrome://extensions` → enable **Developer mode**.
 3. **Load unpacked** → select the unzipped `extension` folder.
 
-Chrome Web Store listing is in preparation; until it is approved, the zip
-above is the install route.
+Chrome Web Store and Firefox (AMO) listings are in preparation; until
+approved, the zip above is the install route.
 
 ## Use
 
@@ -55,6 +55,7 @@ live on `main`; old releases are preserved by their date tags
 
 ```text
 extension/        Chrome extension (current product)
+firefox/          Firefox add-on (same features, AMO build)
 archive/
   python/         Python desktop app (archived)
   rust/           Rust desktop app (archived)
