@@ -32,7 +32,7 @@ on `main`; old releases are preserved by their date tags.
 
 | Version | Code | Status |
 |---|---|---|
-| Python desktop app (Flet GUI, yt-dlp) | `nguonc_app.py`, `nguonc_downloader.py` | Archived. First version, Jun 2026. |
+| Python desktop app (Flet GUI, yt-dlp) | `archive/python/` | Archived. First version, Jun 2026. |
 | Rust desktop app (egui GUI) | `rust/` | Final desktop release [2026.12.30](https://github.com/NinhGhoster/NguonC-Downloader/releases/tag/2026.12.30). Blocked by Turnstile since ~29 Dec 2026; kept because it may work again if the site relaxes the gate, or adapt to other platforms. |
 | Chrome extension (Manifest V3, JavaScript) | `extension/` | **Current.** Released [2026.12.31](https://github.com/NinhGhoster/NguonC-Downloader/releases/tag/2026.12.31). |
 
