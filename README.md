@@ -2,7 +2,43 @@
 
 > **Disclaimer**: This project is for **educational and research purposes only**. It is intended to demonstrate technical concepts in web scraping, HLS video downloading, and cross-platform desktop application development. Users are responsible for complying with applicable laws and terms of service.
 
-A cross-platform desktop app that downloads movies from **phim.nguonc.com** with maximum speed. Handles the site's obfuscated, AES-GCM-encrypted m3u8 streams automatically. Built-in `yt-dlp` — no external tools needed.
+> ## ⚠️ Status: use the Chrome extension
+>
+> Since ~29 Dec 2026, the site's embed host (`embed*.streamc.xyz`) requires
+> **Cloudflare Turnstile** proof before it issues a download grant
+> (issues [#3](https://github.com/NinhGhoster/NguonC-Downloader/issues/3),
+> [#4](https://github.com/NinhGhoster/NguonC-Downloader/issues/4)).
+> Episodes still play in a browser, where Turnstile passes invisibly, but a
+> desktop app has no browser and cannot produce that proof — downloads fail
+> with `Turnstile verification required` or `session_denied`. This is a site
+> change, not an app bug, and no app update can bypass it without solving
+> captchas, which this project does not do.
+>
+> **Chrome extension** (released 2026-12-31): it runs inside your real
+> Chrome, so the player passes Turnstile legitimately, and it downloads
+> single or batched episodes as `.ts` files into a per-movie folder.
+> Download **NguonC.Downloader.Extension.zip** from the
+> [2026.12.31 release](https://github.com/NinhGhoster/NguonC-Downloader/releases/tag/2026.12.31),
+> unzip, then Chrome → `chrome://extensions` → Developer mode → **Load
+> unpacked** → select the unzipped `extension` folder. Open a movie
+> (the site only works from a Vietnam IP — use a Vietnam VPN if you're
+> outside Vietnam), click the extension icon, tick episodes, **Download
+> selected**.
+
+## History and repo layout
+
+This project has been rebuilt twice as the site changed. All versions live
+on `main`; old releases are preserved by their date tags.
+
+| Version | Code | Status |
+|---|---|---|
+| Python desktop app (Flet GUI, yt-dlp) | `nguonc_app.py`, `nguonc_downloader.py` | Archived. First version, Jun 2026. |
+| Rust desktop app (egui GUI) | `rust/` | Final desktop release [2026.12.30](https://github.com/NinhGhoster/NguonC-Downloader/releases/tag/2026.12.30). Blocked by Turnstile since ~29 Dec 2026; kept because it may work again if the site relaxes the gate, or adapt to other platforms. |
+| Chrome extension (Manifest V3, JavaScript) | `extension/` | **Current.** Released [2026.12.31](https://github.com/NinhGhoster/NguonC-Downloader/releases/tag/2026.12.31). |
+
+Releases use plain date tags (`YYYY.MM.DD`) for every version.
+
+The desktop app (archived, see above) downloads movies from **phim.nguonc.com** with maximum speed. Handles the site's obfuscated, AES-GCM-encrypted m3u8 streams automatically. Built-in `yt-dlp` — no external tools needed.
 
 ## Features
 
@@ -67,6 +103,20 @@ uv sync
 sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev xvfb
 xvfb-run uv run flet pack nguonc_app.py --name "NguonC Downloader"
 ```
+
+## Rust version (branch `rust`)
+
+A native Rust port lives in [`rust/`](rust/) on the `rust` branch — same engine protocol, no Python/yt-dlp/ffmpeg at all (HTTP/2 via system `curl`, segments concatenated directly). Single ~12 MB binary vs 46–135 MB Python bundles.
+
+```bash
+git checkout rust
+cd rust
+cargo build --release --workspace
+./target/release/nguonc-app        # GUI
+./target/release/nguonc scrape <movie-url>   # CLI (scrape works without VPN)
+```
+
+See [`rust/README.md`](rust/README.md) for details. Resolve/download require a Vietnam IP (VPN); the embed host is VN-only. The Python app on `main` remains the shipped release; the Rust brand was verified loading on macOS 2026-11-22 and is released as 2026.12.07 (see `rust/README.md`).
 
 ## Project Structure
 
