@@ -1,8 +1,11 @@
-# rust — NguonC Downloader (Rust port)
+# Rust desktop app (archived)
 
-Rust port of `nguonc_downloader.py`, shipped as a separate brand called
-**rust** from the same repo. The Python `NguonC Downloader` stays as-is on
-`main`; this branch holds the Rust line until the brand ships.
+Second generation of NguonC Downloader: native Rust port of the Python
+app. Final desktop release 2026.12.30. Since ~29 Dec 2026 the embed host
+requires Cloudflare Turnstile proof a desktop app cannot produce, so
+downloads fail; the Chrome extension (`../../extension/`) is the current
+product. Kept in case the gate relaxes or the engine adapts to other
+platforms.
 
 ## Layout
 
