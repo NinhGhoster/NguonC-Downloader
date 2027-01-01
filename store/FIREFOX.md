@@ -1,7 +1,7 @@
 # Firefox AMO submission — NguonC Downloader
 
-Package: `nguonc-firefox-2027.1.1.zip` (contents of `firefox/`,
-manifest.json at zip root, README excluded).
+Package: `extension/dist/nguonc-firefox-2027.1.1.zip` (run
+`extension/build.sh`; manifest.json at zip root).
 
 ## Listing fields
 - **Name**: NguonC Downloader
@@ -25,7 +25,7 @@ DRM circumvention (streams are not DRM-protected), no data collection,
 no remote code. Broad https host permission is needed because segment
 CDN hostnames rotate and cannot be enumerated in advance; only segment
 URLs from the player's playlist are fetched. Source is public:
-https://github.com/NinhGhoster/NguonC-Downloader (firefox/ folder).
+https://github.com/NinhGhoster/NguonC-Downloader (extension/ folder).
 Test: open a movie on phim.nguonc.com (Vietnam IP/VPN), click the
 add-on icon, tick episodes, Download selected.
 

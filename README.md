@@ -54,8 +54,11 @@ live on `main`; old releases are preserved by their date tags
 ## Repo layout
 
 ```text
-extension/        Chrome extension (current product)
-firefox/          Firefox add-on (same features, AMO build)
+extension/        Browser extension (current product)
+  src/            Shared code (hook, content, popup, icon)
+  chrome/         Chrome manifest + background
+  firefox/        Firefox manifest + background
+  build.sh        Builds both packages into extension/dist/
 archive/
   python/         Python desktop app (archived)
   rust/           Rust desktop app (archived)

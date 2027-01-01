@@ -23,8 +23,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v6
-      - name: Zip extension
-        run: zip -r "NguonC Downloader Extension.zip" extension -x 'extension/*.md'
+      - name: Build extension packages
+        run: extension/build.sh
       - uses: softprops/action-gh-release@v3
         with:
           name: ${{ github.ref_name }}
@@ -39,10 +39,13 @@ jobs:
 
             Install: download **NguonC.Downloader.Extension.zip**, unzip,
             open `chrome://extensions`, enable Developer mode,
-            **Load unpacked**, select the unzipped `extension` folder.
+            **Load unpacked**, select the unzipped folder.
+            Firefox: install `nguonc-firefox-*.zip` via AMO or
+            about:debugging (temporary add-on).
             Then open a movie on phim.nguonc.com (the site only works from
             a Vietnam IP — use a Vietnam VPN if you're outside Vietnam),
             click the extension icon, tick episodes, **Download selected**.
             Files save into a per-movie folder as `<Title>/<Title>.EPnn.ts`.
           files: |
-            NguonC Downloader Extension.zip
+            extension/dist/NguonC Downloader Extension.zip
+            extension/dist/nguonc-firefox-*.zip

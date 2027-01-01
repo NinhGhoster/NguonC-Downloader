@@ -1,6 +1,6 @@
 # NguonC Downloader — Firefox add-on
 
-Firefox build of the Chrome extension (`../extension/`), same features:
+Firefox build of the extension, same features as Chrome:
 batch episode queue, per-movie folders, original quality. Runs in your
 real Firefox so the site's player passes Cloudflare Turnstile
 legitimately; solves no captchas, collects no data.
@@ -12,16 +12,16 @@ Differences from the Chrome build:
   documents, so no `offscreen` permission.
 - `browser_specific_settings.gecko` ID + Firefox 128 minimum
   (MAIN-world content scripts).
-- Everything else (hook, content, popup, protocol) is shared code copied
-  from `extension/`; keep the two in sync when fixing bugs.
+- Everything else (hook, content, popup, icon) is shared code in
+  `../src/` — one copy, `./build.sh` assembles both packages.
 
 ## Test locally
 
 Firefox → `about:debugging#/runtime/this-firefox` → **Load Temporary
-Add-on** → select `firefox/manifest.json`.
+Add-on** → run `../build.sh` first, select `../dist/firefox/manifest.json`.
 
 ## Submit (AMO)
 
-Zip the **contents** of this folder (manifest.json at zip root) and
-upload at addons.mozilla.org/developers. Listing copy and privacy
-answers: `../store/FIREFOX.md`.
+Run `../build.sh`; upload `../dist/nguonc-firefox-<version>.zip`
+(manifest.json at zip root) at addons.mozilla.org/developers. Listing
+copy and privacy answers: `../../store/FIREFOX.md`.
