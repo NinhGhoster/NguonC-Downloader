@@ -8,13 +8,11 @@ import os
 import urllib.parse
 import shutil
 import subprocess
-import threading
 import tempfile
 import hmac
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from datetime import datetime
 from typing import Optional, Callable
 
 USER_AGENT = (
