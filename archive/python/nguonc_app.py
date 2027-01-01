@@ -2,7 +2,6 @@ import asyncio
 import os
 import sys
 import threading
-import re
 import subprocess
 import time
 import flet as ft
